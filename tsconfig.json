@@ -23,6 +23,7 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "igniteui-i18n-core": ["./projects/igniteui-i18n-core/src/index.ts"],
+      "igniteui-i18n-core/en": ["./projects/igniteui-i18n-core/src/i18n/EN/index.ts"],
       "igniteui-i18n-resources": ["./projects/igniteui-i18n-resources/src/index.ts"]
     }
   },

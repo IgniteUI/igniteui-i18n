@@ -13,4 +13,4 @@ export const DockManagerResourceStringsEN: IDockManagerResourceStrings = {
   dock_manager_more_tabs: 'More tabs',
   dock_manager_panes: 'Panes',
   dock_manager_documents: 'Documents',
-};
+} satisfies Required<IDockManagerResourceStrings>;

@@ -110,7 +110,7 @@ export const GridResourceStringsJA: IGridResourceStrings = extendResources(
     grid_advanced_filter_create_or_group: '"Or" グループの作成',
     grid_advanced_filter_and_label: 'and',
     grid_advanced_filter_or_label: 'or',
-    grid_advanced_filter_switch_group: '開始:',
+    grid_advanced_filter_switch_group: '{0} に切り替え',
     grid_advanced_filter_add_condition: '条件の追加',
     grid_advanced_filter_add_group: 'グループの追加',
     grid_advanced_filter_add_condition_root: '条件',

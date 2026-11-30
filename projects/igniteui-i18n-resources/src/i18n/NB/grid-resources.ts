@@ -112,7 +112,7 @@ export const GridResourceStringsNB: IGridResourceStrings = extendResources(
     grid_advanced_filter_create_or_group: 'Opprett "Eller"-gruppe',
     grid_advanced_filter_and_label: 'og',
     grid_advanced_filter_or_label: 'eller',
-    grid_advanced_filter_switch_group: 'Gruppe',
+    grid_advanced_filter_switch_group: 'Bytt til {0}',
     grid_advanced_filter_add_condition: 'Legg til betingelse',
     grid_advanced_filter_add_group: 'Legg til gruppe',
     grid_advanced_filter_add_condition_root: 'Betingelse',

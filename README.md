@@ -62,7 +62,9 @@ For a new component, add these files, then wire them into:
 
 - `IResourceStrings` in `interfaces/resources.interface.ts`
 - every language's `resources.ts`, which merges its strings into `ResourceStrings<LANG>`
-- every language's `index.ts`, and both packages' `src/index.ts`
+- every language's `index.ts`
+
+`npm run typecheck` and `npm test -- --run` fail on any file left out. Record the new strings in `CHANGELOG.md`.
 
 For a new language, copy an existing `i18n/<LANG>` folder, export it from `src/index.ts`, add its subpath to `exports` in the resources `package.json`, and list it in the resources `README.md`.
 
