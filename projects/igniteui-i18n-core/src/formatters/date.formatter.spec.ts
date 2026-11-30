@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, onTestFinished, vi } from 'vitest';
 import type { ICustomFormatOptions } from '../i18n-manager.interfaces.js';
-import { normalizePartSpaces, normalizeSpaces } from '../test-utils.js';
+import { normalizePartSpaces, normalizeSpaces, silenceWarn } from '../test-utils.js';
 import { DateFormatter } from './date.formatter.js';
 import { LocaleFormatter } from './locale.formatter.js';
 
@@ -183,7 +183,7 @@ describe('i18n tests', () => {
       expect(dateFormatter.getLocaleDateTimeFormat('en-GB', false, { dateStyle: 'long' })).equal('d MMMM yyyy');
       expect(dateFormatter.getLocaleDateTimeFormat('de', false, { dateStyle: 'long' })).equal('d. MMMM yyyy');
       expect(dateFormatter.getLocaleDateTimeFormat('ja', false, { dateStyle: 'long' })).equal('yyyy年M月d日');
-      expect(dateFormatter.getLocaleDateTimeFormat('es', false, { dateStyle: 'long' })).equal('d de MMMM de yyyy');
+      expect(dateFormatter.getLocaleDateTimeFormat('es', false, { dateStyle: 'long' })).equal("d 'de' MMMM 'de' yyyy");
       expect(dateFormatter.getLocaleDateTimeFormat('ar', false, { dateStyle: 'long' })).equal('d MMMM yyyy');
 
       expect(dateFormatter.getLocaleDateTimeFormat('en-US', false, { dateStyle: 'full' })).equal('EEEE, MMMM d, yyyy');
@@ -191,7 +191,7 @@ describe('i18n tests', () => {
       expect(dateFormatter.getLocaleDateTimeFormat('de', false, { dateStyle: 'full' })).equal('EEEE, d. MMMM yyyy');
       expect(dateFormatter.getLocaleDateTimeFormat('ja', false, { dateStyle: 'full' })).equal('yyyy年M月d日EEEE');
       expect(dateFormatter.getLocaleDateTimeFormat('es', false, { dateStyle: 'full' })).equal(
-        'EEEE, d de MMMM de yyyy'
+        "EEEE, d 'de' MMMM 'de' yyyy"
       );
       expect(dateFormatter.getLocaleDateTimeFormat('ar', false, { dateStyle: 'full' })).equal('EEEE، d MMMM yyyy');
     });
@@ -261,9 +261,9 @@ describe('i18n tests', () => {
 
       expect(
         normalizeSpaces(dateFormatter.getLocaleDateTimeFormat('en-US', false, { dateStyle: 'long', timeStyle: 'long' }))
-      ).equal('MMMM d, yyyy at h:mm:ss tt z');
+      ).equal("MMMM d, yyyy 'at' h:mm:ss tt z");
       expect(dateFormatter.getLocaleDateTimeFormat('en-GB', false, { dateStyle: 'long', timeStyle: 'long' })).equal(
-        'd MMMM yyyy at HH:mm:ss z'
+        "d MMMM yyyy 'at' HH:mm:ss z"
       );
       expect(dateFormatter.getLocaleDateTimeFormat('ja', false, { dateStyle: 'long', timeStyle: 'long' })).equal(
         'yyyy年M月d日 H:mm:ss z'
@@ -271,13 +271,97 @@ describe('i18n tests', () => {
 
       expect(
         normalizeSpaces(dateFormatter.getLocaleDateTimeFormat('en-US', false, { dateStyle: 'full', timeStyle: 'full' }))
-      ).equal('EEEE, MMMM d, yyyy at h:mm:ss tt zzzz');
+      ).equal("EEEE, MMMM d, yyyy 'at' h:mm:ss tt zzzz");
       expect(dateFormatter.getLocaleDateTimeFormat('en-GB', false, { dateStyle: 'full', timeStyle: 'full' })).equal(
-        'EEEE, d MMMM yyyy at HH:mm:ss zzzz'
+        "EEEE, d MMMM yyyy 'at' HH:mm:ss zzzz"
       );
       expect(dateFormatter.getLocaleDateTimeFormat('ja', false, { dateStyle: 'full', timeStyle: 'full' })).equal(
         'yyyy年M月d日EEEE H時mm分ss秒 zzzz'
       );
+    });
+
+    it('should quote only the literal words a custom format reads as tokens', () => {
+      // '13 h 02'
+      expect(dateFormatter.getLocaleDateTimeFormat('fr-CA', false, { timeStyle: 'short' })).equal("HH 'h' mm");
+
+      // '8.3.2015 klo 13.02'
+      const numeric: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'numeric', year: 'numeric' };
+      expect(
+        dateFormatter.getLocaleDateTimeFormat('fi', false, { ...numeric, hour: 'numeric', minute: 'numeric' })
+      ).equal('d.M.yyyy klo H.mm');
+    });
+
+    it('should tell the month style by its name', () => {
+      // 'mar.', 'márc.'
+      expect(dateFormatter.getLocaleDateTimeFormat('pt', false, { dateStyle: 'medium' })).equal("d 'de' MMM 'de' yyyy");
+      expect(dateFormatter.getLocaleDateTimeFormat('hu', false, { dateStyle: 'medium' })).equal('yyyy. MMM d.');
+
+      // March is 'mars' in both styles.
+      expect(dateFormatter.getLocaleDateTimeFormat('fr', false, { dateStyle: 'medium' })).equal('d MMM yyyy');
+      expect(dateFormatter.getLocaleDateTimeFormat('fr', false, { dateStyle: 'long' })).equal('d MMMM yyyy');
+
+      // '3월'
+      expect(dateFormatter.getLocaleDateTimeFormat('ko', false, { dateStyle: 'long' })).equal('yyyy년 M월 d일');
+    });
+
+    it('should tell the weekday style by its name', () => {
+      const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
+      expect(dateFormatter.getLocaleDateTimeFormat('en-US', false, options)).equal('EEE, MMM d');
+      expect(dateFormatter.getLocaleDateTimeFormat('en-US', false, { dateStyle: 'full' })).equal('EEEE, MMMM d, yyyy');
+    });
+
+    it('should read names that match two styles as the wider one', () => {
+      // Thai 'ม.ค.' is short and narrow.
+      expect(dateFormatter.getLocaleDateTimeFormat('th', false, { dateStyle: 'medium' })).equal('d MMM yyyy');
+    });
+
+    it('should keep the era next to month names', () => {
+      // 'วันอาทิตย์ที่ 8 มีนาคม พ.ศ. 2558'
+      expect(dateFormatter.getLocaleDateTimeFormat('th', false, { dateStyle: 'full' })).equal('EEEEที่ d MMMM G yyyy');
+      expect(dateFormatter.getLocaleDateTimeFormat('en-u-ca-buddhist', false, { dateStyle: 'medium' })).equal(
+        'MMM d, yyyy G'
+      );
+
+      // Numeric dates double as input masks, e.g. 'H27/3/8'.
+      expect(dateFormatter.getLocaleDateTimeFormat('ja-JP-u-ca-japanese', true, { dateStyle: 'short' })).equal(
+        'yy/MM/dd'
+      );
+    });
+
+    it('should pick a style for names that styles share', () => {
+      // Arabic 'الأحد' and 'يناير', German 'n. Chr.' are short and long.
+      expect(dateFormatter.getLocaleDateTimeFormat('ar', false, { weekday: 'short' })).equal('EEEE');
+      expect(dateFormatter.getLocaleDateTimeFormat('ar', false, { month: 'short' })).equal('MMMM');
+      const era: Intl.DateTimeFormatOptions = { era: 'short', year: 'numeric', month: 'long', day: 'numeric' };
+      expect(dateFormatter.getLocaleDateTimeFormat('de', false, era)).equal('d. MMMM yyyy G');
+    });
+
+    it('should read the zone name in the requested zone', () => {
+      // e.g. 'EST' for 'America/New_York', not the long name
+      const options: Intl.DateTimeFormatOptions = { timeStyle: 'long', timeZone: 'America/New_York' };
+      expect(normalizeSpaces(dateFormatter.getLocaleDateTimeFormat('en-US', false, options))).equal('h:mm:ss tt z');
+    });
+
+    it('should escape quotes in quoted literal words', () => {
+      // No locale has one yet, e.g. "1 o'clock".
+      const parts: Intl.DateTimeFormatPart[] = [
+        { type: 'hour', value: '1' },
+        { type: 'literal', value: " o'clock" },
+      ];
+      const formatToParts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValueOnce(parts);
+      onTestFinished(() => formatToParts.mockRestore());
+
+      const format = dateFormatter.getLocaleDateTimeFormat('en-US', false, { hour: 'numeric' });
+      expect(format).equal("h 'o''clock'");
+      expect(dateFormatter.formatDateCustomFormat(new Date(2015, 2, 8, 1), format, { locale: 'en-US' })).equal(
+        "1 o'clock"
+      );
+    });
+
+    it('should read numbers in the locale digits', () => {
+      // '৮/৩/১৫', '১:০২ PM'
+      expect(dateFormatter.getLocaleDateTimeFormat('bn', false, { dateStyle: 'short' })).equal('d/M/yy');
+      expect(dateFormatter.getLocaleDateTimeFormat('bn', false, { timeStyle: 'short' })).equal('h:mm tt');
     });
   });
 
@@ -833,7 +917,7 @@ describe('i18n tests', () => {
     });
 
     it('should print a run longer than its token as written', () => {
-      // One run is one token, e.g. 'dddd' is not 'dd' twice.
+      // 'dddd' is not 'dd' twice.
       for (const format of ['dddd', 'HHH', 'SSSS', 'EEEEEE', 'cccccc', 'ZZZZZ']) {
         expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, format, { locale: 'en' }), format).equal(format);
       }
@@ -846,9 +930,60 @@ describe('i18n tests', () => {
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "h 'unterminated")).equal('4 unterminated');
     });
 
+    it('should print month names in their in-date form next to a day', () => {
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'd MMMM yyyy', { locale: 'ru' })).equal(
+        '21 марта 2014'
+      );
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'MMMM yyyy', { locale: 'ru' })).equal('март 2014');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'd. MMMM', { locale: 'cs' })).equal('21. března');
+
+      // Chinese '3月21日' has no name.
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'd MMMM', { locale: 'zh-Hans' })).equal('21 三月');
+
+      // 'L' is always standalone.
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'd LLLL', { locale: 'ru' })).equal('21 март');
+    });
+
+    it('should print weekday names in their in-date form next to a day', () => {
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'EEEE, d', { locale: 'lv' })).equal(
+        'piektdiena, 21'
+      );
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'EEEE', { locale: 'lv' })).equal('Piektdiena');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'EEE, d.', { locale: 'de' })).equal('Fr., 21.');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'EEE', { locale: 'de' })).equal('Fr');
+
+      // 'c' is always standalone.
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'cccc, d', { locale: 'lv' })).equal(
+        'Piektdiena, 21'
+      );
+    });
+
+    it('should print day and month numbers plainly', () => {
+      // Alone, Intl gives Irish '03', Lithuanian '03' days, Mongolian 'III'.
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'M', { locale: 'ga' })).equal('3');
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'd', { locale: 'lt' })).equal('3');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'M', { locale: 'mn' })).equal('3');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'MM', { locale: 'mn' })).equal('03');
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'd/M', { locale: 'bn' })).equal('৩/১২');
+    });
+
+    it('should pad minutes and seconds with the locale digits', () => {
+      // Not '0৮'
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'mm:ss', { locale: 'bn' })).equal('০৮:০৯');
+      expect(
+        dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'm:s', { locale: 'bn', forceLeadingZero: true })
+      ).equal('০৮:০৯');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'mm:ss', { locale: 'en' })).equal('08:09');
+    });
+
+    it('should drop the locale zero of a numeric hour', () => {
+      // Not '০৩'
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'H', { locale: 'bn' })).equal('৩');
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'HH', { locale: 'bn' })).equal('০৩');
+    });
+
     it('should print week tokens as written without a warning', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      onTestFinished(() => warn.mockRestore());
+      const warn = silenceWarn();
 
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'w')).equal('w');
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'ww')).equal('ww');
@@ -861,8 +996,7 @@ describe('i18n tests', () => {
     });
 
     it('should return the invalid date text like formatDateTime does', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      onTestFinished(() => warn.mockRestore());
+      const warn = silenceWarn();
 
       for (const format of ['dd/MM/yyyy', 'GG', 'h:mm tt', 'z']) {
         expect(dateFormatter.formatDateCustomFormat(new Date('invalid'), format), format).equal('Invalid Date');
@@ -873,41 +1007,18 @@ describe('i18n tests', () => {
   });
 
   describe('locale formats', () => {
-    // Single digit fields tell 'd' from 'dd'. The afternoon hour tells 'h' from 'H'.
-    const date = new Date(2015, 2, 8, 13, 2, 4);
-    const LOCALES = ['en-US', 'en-GB', 'de', 'fr', 'bg', 'ja', 'ko', 'zh-Hans', 'pt', 'es', 'hu', 'nb', 'tr'];
+    // Single digits tell 'd' from 'dd', the afternoon 'h' from 'H', January short from long months.
+    const DATES = [new Date(2015, 2, 8, 13, 2, 4), new Date(2015, 0, 8, 13, 2, 4)];
+    // Plus other digits (bn), in-date names (cs), lone number quirks (mn) and eras (th).
+    const LOCALES = [
+      ...['en-US', 'en-GB', 'de', 'fr', 'fr-CA', 'bg', 'ja', 'ko', 'zh-Hans', 'pt', 'es', 'hu', 'nb', 'tr'],
+      ...['bn', 'fa', 'mr', 'my', 'ne'],
+      ...['cs', 'pl', 'ru', 'uk', 'ca', 'fi', 'lv'],
+      ...['ga', 'lt', 'mn', 'th'],
+    ];
     const STYLES = ['short', 'medium', 'long', 'full'] as const;
 
-    // Locale formats that don't reproduce their style yet. Skipped, not asserted: an ICU update may fix one.
-    const KNOWN_FAILURES = new Set([
-      // Literal words read as tokens, e.g. 'at' -> 'PMPM'.
-      'en-US date-time long',
-      'en-US date-time full',
-      'en-GB date-time long',
-      'en-GB date-time full',
-      'de date-time long',
-      'de date-time full',
-      'es date long',
-      'es date full',
-      'es date-time long',
-      'es date-time full',
-      'pt date long',
-      'pt date full',
-      'pt date-time long',
-      'pt date-time full',
-      // Short month with a dot read as the long one, e.g. 'mar.' -> 'março'.
-      'pt date medium',
-      'pt date-time medium',
-      'hu date medium',
-      'hu date-time medium',
-      // Month suffix dropped, e.g. '3월' -> '03'.
-      'ko date long',
-      'ko date full',
-      'ko date-time long',
-      'ko date-time full',
-    ]);
-
-    // e.g. { label: 'de date-time long', locale: 'de', options: { dateStyle: 'long', timeStyle: 'long' } }
+    // e.g. { label: 'de date-time long', locale: 'de', options: { dateStyle, timeStyle } }
     const cases = LOCALES.flatMap((locale) =>
       STYLES.flatMap((style) => [
         { label: `${locale} date ${style}`, locale, options: { dateStyle: style } },
@@ -918,15 +1029,16 @@ describe('i18n tests', () => {
 
     it('should reproduce the style they come from', () => {
       for (const { label, locale, options } of cases) {
-        if (KNOWN_FAILURES.has(label)) {
-          continue;
-        }
-
         // e.g. 'M/d/yy, h:mm tt' -> '3/8/15, 1:02 PM'
         const format = dateFormatter.getLocaleDateTimeFormat(locale, false, options);
-        const custom = dateFormatter.formatDateCustomFormat(date, format, { locale });
-        const predefined = dateFormatter.formatDateTime(date, locale, options);
-        expect.soft(normalizeSpaces(custom), `${label}: ${format}`).equal(normalizeSpaces(predefined));
+
+        for (const date of DATES) {
+          const custom = dateFormatter.formatDateCustomFormat(date, format, { locale });
+          const predefined = dateFormatter.formatDateTime(date, locale, options);
+          expect
+            .soft(normalizeSpaces(custom), `${label} ${date.toDateString()}: ${format}`)
+            .equal(normalizeSpaces(predefined));
+        }
       }
     });
   });

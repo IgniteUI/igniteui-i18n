@@ -23,7 +23,12 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - **Behavior change:** An empty time zone (`''`) is the same as no time zone. Before, it was an invalid time zone. `formatDateCustomFormat()` threw a `TypeError` for the time zone parts, and `formatDateTime()` returned `Date.toString()`.
 - The date formatter `defaultOptions.timeZone` sets the time zone for all date formats. `defaultCustomFormatOptions.timezone` replaces it for custom formats only.
 - **Behavior change:** In `formatDateCustomFormat()`, a run of one letter is one token. A run longer than its token shows as written, e.g. `dddd`. Before, the run split into shorter tokens, e.g. `dddd` showed `0303`.
-- `formatDateCustomFormat()` shows the week tokens `w`, `ww` and `W` as written without a warning. Before, each use warned that they are deprecated.
+- **Behavior change:** `formatDateCustomFormat()` shows the week tokens `w`, `ww` and `W` as written without a warning. Before, each use warned that they are deprecated.
+- **Behavior change:** `formatDateCustomFormat()` shows quoted text without its quotes. `'at'` shows `at`, and `''` shows `'`. Before, the quotes showed too.
+- **Behavior change:** In `formatDateCustomFormat()`, month names (`MMM`, `MMMM`, `MMMMM`) and weekday names (`E` to `EEEEE`) take their in-date form when the format has a day, e.g. Russian `d MMMM` shows `8 марта`, not `8 март`, and Latvian `EEEE, d` shows `piektdiena, 21`, not `Piektdiena, 21`. Without a day, e.g. `MMMM yyyy`, they show the standalone name `март`, as before. `L` and `c` always show the standalone name.
+- **Behavior change:** In `formatDateCustomFormat()`, `d` and `M` show plain numbers in all locales. Before, some locales showed `03` for `M` (e.g. Irish, Ukrainian), `08` for `d` (Lithuanian) or `III` for `M` (Mongolian).
+- **Behavior change:** `getLocaleDateTimeFormat()` quotes the literal words that contain token letters, so `formatDateCustomFormat()` shows them as text, e.g. `MMMM d, yyyy 'at' h:mm:ss tt z`. Before, `at` showed `PMPM`. Words without token letters stay as they are, e.g. Finnish `klo`.
+- **Behavior change:** `getLocaleDateTimeFormat()` output changes where it was wrong (see Fixed), and date inputs that build masks from it get new masks: Bengali, Persian, Marathi, Burmese, Nepali, Pashto and Arabic (Saudi Arabia) dates and times, and Canadian French times (`HH 'h' mm`).
 
 ### Fixed
 
@@ -31,8 +36,15 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - `undefined` values in the `formatDateCustomFormat()` options replaced the values in `defaultCustomFormatOptions`.
 - Japanese and Norwegian `grid_advanced_filter_switch_group` left out `{0}`, the name of the group to switch to.
 - `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
-- `formatDateCustomFormat()` showed quoted text with its quotes. Now `'at'` shows `at`, and `''` shows `'`.
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
+- `getLocaleDateTimeFormat()` gave the long month token (`MMMM`) for short month names with a dot, e.g. Portuguese `mar.`, and for medium dates in locales with one name for March, e.g. French `mars`.
+- `getLocaleDateTimeFormat()` dropped the Korean month suffix. `yyyy년 MM d일` is now `yyyy년 M월 d일`.
+- `getLocaleDateTimeFormat()` missed numbers in other digits than Latin, e.g. Bengali `৩`. Months became names (`MMMMM`) and hours stayed as text, also in the default formats, e.g. Bengali, Persian and Pashto.
+- `formatDateCustomFormat()` padded minutes and seconds with a Latin `0`, e.g. `0২` in Bengali. Now it pads with the digits of the locale, e.g. `০২`.
+- `getLocaleDateTimeFormat()` dropped the era next to month names, e.g. Thai `พ.ศ.` or Buddhist `BE`. Numeric dates still leave it out, since they double as input masks. It also read the Thai short month `ม.ค.` as long because it is also the narrow name.
+- `getLocaleDateTimeFormat()` gave `EEEE` for short weekdays. `{ weekday: 'short', day: 'numeric', month: 'short' }` now gives `EEE, MMM d` in English.
+- `getLocaleDateTimeFormat()` read the time zone name in the local zone, not in `timeZone`, e.g. `{ timeStyle: 'long', timeZone: 'America/New_York' }` gave `zzzz`, not `z`.
+- `formatDateCustomFormat()` kept the zero of a numeric hour in other digits than Latin, e.g. Bengali `H` showed `০৩`. Now it shows `৩`.
 
 ## [2.0.0] - 2026-06-14
 
