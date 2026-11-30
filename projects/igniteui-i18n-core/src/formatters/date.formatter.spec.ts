@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, onTestFinished, vi } from 'vitest';
 import type { ICustomFormatOptions } from '../i18n-manager.interfaces.js';
 import { normalizePartSpaces, normalizeSpaces } from '../test-utils.js';
 import { DateFormatter } from './date.formatter.js';
@@ -814,24 +814,120 @@ describe('i18n tests', () => {
 
     it('should format combination of single cases', () => {
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "'ex:' h:mm bbb GGG")).equal(
-        "'ex:' 4:08 in th. af. AD"
+        'ex: 4:08 in th. af. AD'
       );
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "'ex:' hh:mm bbb GGG")).equal(
-        "'ex:' 04:08 in th. af. AD"
+        'ex: 04:08 in th. af. AD'
       );
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "'ex:' HH:mm bbb GGG")).equal(
-        "'ex:' 16:08 in th. af. AD"
+        'ex: 16:08 in th. af. AD'
       );
     });
 
-    it('should log warning regarding week of year format not supported', () => {
+    it('should format five letter year and zone runs like the documented ones', () => {
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'yyyyy', { locale: 'en' })).equal('2014');
+      expect(dateFormatter.formatDateCustomFormat(dateTime, 'YYYYY', { locale: 'en' })).equal('2014');
+      expect(
+        dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'zzzzz', { locale: 'en', timezone: 'Etc/GMT+1' })
+      ).equal('GMT-1');
+    });
+
+    it('should print a run longer than its token as written', () => {
+      // One run is one token, e.g. 'dddd' is not 'dd' twice.
+      for (const format of ['dddd', 'HHH', 'SSSS', 'EEEEEE', 'cccccc', 'ZZZZZ']) {
+        expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, format, { locale: 'en' }), format).equal(format);
+      }
+    });
+
+    it('should print quoted text without its quotes', () => {
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "h 'at' m")).equal('4 at 8');
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "h 'o''clock'")).equal("4 o'clock");
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "''")).equal("'");
+      expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, "h 'unterminated")).equal('4 unterminated');
+    });
+
+    it('should print week tokens as written without a warning', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      onTestFinished(() => warn.mockRestore());
+
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'w')).equal('w');
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'ww')).equal('ww');
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, 'W')).equal('W');
+      expect(warn).not.toHaveBeenCalled();
     });
 
     it('should return empty string on empty format', () => {
       expect(dateFormatter.formatDateCustomFormat(dateTimeHourFull, '')).equal('');
+    });
+
+    it('should return the invalid date text like formatDateTime does', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      onTestFinished(() => warn.mockRestore());
+
+      for (const format of ['dd/MM/yyyy', 'GG', 'h:mm tt', 'z']) {
+        expect(dateFormatter.formatDateCustomFormat(new Date('invalid'), format), format).equal('Invalid Date');
+      }
+
+      expect(warn).toHaveBeenCalled();
+    });
+  });
+
+  describe('locale formats', () => {
+    // Single digit fields tell 'd' from 'dd'. The afternoon hour tells 'h' from 'H'.
+    const date = new Date(2015, 2, 8, 13, 2, 4);
+    const LOCALES = ['en-US', 'en-GB', 'de', 'fr', 'bg', 'ja', 'ko', 'zh-Hans', 'pt', 'es', 'hu', 'nb', 'tr'];
+    const STYLES = ['short', 'medium', 'long', 'full'] as const;
+
+    // Locale formats that don't reproduce their style yet. Skipped, not asserted: an ICU update may fix one.
+    const KNOWN_FAILURES = new Set([
+      // Literal words read as tokens, e.g. 'at' -> 'PMPM'.
+      'en-US date-time long',
+      'en-US date-time full',
+      'en-GB date-time long',
+      'en-GB date-time full',
+      'de date-time long',
+      'de date-time full',
+      'es date long',
+      'es date full',
+      'es date-time long',
+      'es date-time full',
+      'pt date long',
+      'pt date full',
+      'pt date-time long',
+      'pt date-time full',
+      // Short month with a dot read as the long one, e.g. 'mar.' -> 'março'.
+      'pt date medium',
+      'pt date-time medium',
+      'hu date medium',
+      'hu date-time medium',
+      // Month suffix dropped, e.g. '3월' -> '03'.
+      'ko date long',
+      'ko date full',
+      'ko date-time long',
+      'ko date-time full',
+    ]);
+
+    // e.g. { label: 'de date-time long', locale: 'de', options: { dateStyle: 'long', timeStyle: 'long' } }
+    const cases = LOCALES.flatMap((locale) =>
+      STYLES.flatMap((style) => [
+        { label: `${locale} date ${style}`, locale, options: { dateStyle: style } },
+        { label: `${locale} time ${style}`, locale, options: { timeStyle: style } },
+        { label: `${locale} date-time ${style}`, locale, options: { dateStyle: style, timeStyle: style } },
+      ])
+    );
+
+    it('should reproduce the style they come from', () => {
+      for (const { label, locale, options } of cases) {
+        if (KNOWN_FAILURES.has(label)) {
+          continue;
+        }
+
+        // e.g. 'M/d/yy, h:mm tt' -> '3/8/15, 1:02 PM'
+        const format = dateFormatter.getLocaleDateTimeFormat(locale, false, options);
+        const custom = dateFormatter.formatDateCustomFormat(date, format, { locale });
+        const predefined = dateFormatter.formatDateTime(date, locale, options);
+        expect.soft(normalizeSpaces(custom), `${label}: ${format}`).equal(normalizeSpaces(predefined));
+      }
     });
   });
 

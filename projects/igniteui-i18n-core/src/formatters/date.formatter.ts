@@ -1,5 +1,5 @@
 import type { ICustomFormatOptions } from '../i18n-manager.interfaces.js';
-import { BoundedMap, customFormatRegex, isoRegex, mergeOptions } from '../utils.js';
+import { BoundedMap, isoRegex, mergeOptions } from '../utils.js';
 import { BaseFormatter } from './base.formatter.js';
 import type { LocaleFormatter } from './locale.formatter.js';
 
@@ -14,6 +14,179 @@ declare global {
       getWeekInfo?(): { firstDay: 1 | 2 | 3 | 4 | 5 | 6 | 7; weekend: number[] };
     }
   }
+}
+
+/** Intl style of a numeric token, e.g. 'd'. '2-digit' when leading zeros are forced. */
+type NumericStyle = 'numeric' | '2-digit';
+
+/** Casing of a day period, e.g. 'in the morning' -> 'in th. mo.' (short). */
+type PeriodStyle = 'narrow' | 'short' | 'medium' | 'long';
+
+/** How a token reads its date part, e.g. 'MMM' -> { month: 'short' } -> 'Mar'. */
+interface TokenRule {
+  options: (numeric: NumericStyle) => Intl.DateTimeFormatOptions;
+  part: Intl.DateTimeFormatPartTypes;
+  /** Adjusts the part's value, e.g. '08' -> '8'. */
+  adjust?: (value: string, numeric: NumericStyle) => string;
+  /** Reads the part in this locale when the requested one lacks it, e.g. a generic day period. */
+  fallbackLocale?: string;
+}
+
+const QUOTE = "'";
+const ESCAPED_QUOTE = "''";
+
+/** Has a generic day period, e.g. 'AM', for locales that lack one. */
+const PERIOD_FALLBACK_LOCALE = 'en';
+
+/**
+ * Pieces of a custom format: an escaped quote, quoted text (closing quote optional), a run of one letter, other text.
+ * e.g. "h 'o''clock' mm" -> 'h', ' ', "'o''clock'", ' ', 'mm'
+ */
+const CUSTOM_FORMAT_PIECES =
+  /(?<quote>'')|'(?<quoted>(?:[^']|'')*)'?|(?<run>(?<letter>[A-Za-z])\k<letter>*)|(?<text>[^A-Za-z']+)/g;
+
+/** Day period cased per style, e.g. 'in the morning' -> 'itm' (narrow), 'in th. mo.' (short), 'IN TH. MO.' (medium). */
+const PERIOD_CASINGS: Record<PeriodStyle, (value: string) => string> = {
+  narrow: (value) =>
+    value
+      .split(' ')
+      .map((word) => word.substring(0, 1).toLocaleLowerCase())
+      .join(''),
+  short: (value) =>
+    value
+      .split(' ')
+      .map((word) => word.substring(0, 2).toLocaleLowerCase() + (word.length > 2 ? '.' : ''))
+      .join(' '),
+  medium: (value) =>
+    value
+      .split(' ')
+      .map((word) => word.substring(0, 2).toUpperCase() + (word.length > 2 ? '.' : ''))
+      .join(' '),
+  long: (value) => value,
+};
+
+/** Pads to two digits, e.g. '5' -> '05'. Intl skips it for '2-digit' minutes and seconds in some locales. */
+const padTwoDigits = (value: string) => value.padStart(2, '0');
+
+/** A rule whose options ignore forced leading zeros, e.g. { era: 'short' }. */
+function fixedRule(part: Intl.DateTimeFormatPartTypes, options: Intl.DateTimeFormatOptions): TokenRule {
+  return { part, options: () => options };
+}
+
+/** 'h' and 'hh' for a clock, e.g. { hour12: true }. A single digit hour drops its zero, e.g. '08' -> '8'. */
+function hourRules(clock: Intl.DateTimeFormatOptions): TokenRule[] {
+  const dropZero = (value: string, numeric: NumericStyle) =>
+    numeric === 'numeric' && value.length === 2 && value.startsWith('0') ? value[1] : value;
+
+  return [
+    { part: 'hour', options: (numeric) => ({ ...clock, hour: numeric }), adjust: dropZero },
+    fixedRule('hour', { ...clock, hour: '2-digit' }),
+  ];
+}
+
+/** 'm' and 'mm' for minutes or seconds. '2-digit' always pads, e.g. '5' -> '05'. */
+function paddedRules(part: 'minute' | 'second'): TokenRule[] {
+  const options = (style: NumericStyle): Intl.DateTimeFormatOptions =>
+    part === 'minute' ? { minute: style } : { second: style };
+  const padForced = (value: string, numeric: NumericStyle) => (numeric === '2-digit' ? padTwoDigits(value) : value);
+
+  return [
+    { part, options, adjust: padForced },
+    { part, options: () => options('2-digit'), adjust: padTwoDigits },
+  ];
+}
+
+/** Generic day period, e.g. 'PM'. Falls back to English for locales without one. */
+function periodRule(style: PeriodStyle): TokenRule {
+  return {
+    part: 'dayPeriod',
+    options: () => ({ timeStyle: 'short' }),
+    adjust: PERIOD_CASINGS[style],
+    fallbackLocale: PERIOD_FALLBACK_LOCALE,
+  };
+}
+
+/** Extended day period, e.g. 'in the morning'. */
+function extendedPeriodRule(style: 'narrow' | 'short' | 'long'): TokenRule {
+  return { part: 'dayPeriod', options: () => ({ dayPeriod: style }), adjust: PERIOD_CASINGS[style] };
+}
+
+const ERA_SHORT = fixedRule('era', { era: 'short' });
+const YEAR = fixedRule('year', { year: 'numeric' });
+const ISO_YEAR = fixedRule('year', { year: 'numeric', calendar: 'iso8601' });
+const WEEKDAY_SHORT = fixedRule('weekday', { weekday: 'short' });
+const ZONE_SHORT = fixedRule('timeZoneName', { timeZoneName: 'short' });
+const ZONE_LONG = fixedRule('timeZoneName', { timeZoneName: 'long' });
+const PERIOD_LONG = periodRule('long');
+const EXTENDED_PERIOD_SHORT = extendedPeriodRule('short');
+
+const MONTH: TokenRule[] = [
+  { part: 'month', options: (numeric) => ({ month: numeric }) },
+  fixedRule('month', { month: '2-digit' }),
+  fixedRule('month', { month: 'short' }),
+  fixedRule('month', { month: 'long' }),
+  fixedRule('month', { month: 'narrow' }),
+];
+
+const WEEKDAY: TokenRule[] = [
+  WEEKDAY_SHORT,
+  WEEKDAY_SHORT,
+  WEEKDAY_SHORT,
+  fixedRule('weekday', { weekday: 'long' }),
+  fixedRule('weekday', { weekday: 'narrow' }),
+];
+
+const PERIOD: TokenRule[] = [PERIOD_LONG, PERIOD_LONG, periodRule('short'), periodRule('medium'), periodRule('narrow')];
+
+const EXTENDED_PERIOD: TokenRule[] = [
+  EXTENDED_PERIOD_SHORT,
+  EXTENDED_PERIOD_SHORT,
+  EXTENDED_PERIOD_SHORT,
+  extendedPeriodRule('long'),
+  extendedPeriodRule('narrow'),
+];
+
+const ZONE: TokenRule[] = [ZONE_SHORT, ZONE_SHORT, ZONE_SHORT, ZONE_LONG];
+
+/**
+ * Rules per pattern letter, indexed by run length, e.g. TOKENS.M[2] formats 'MMM'.
+ * A run without a rule prints as written, e.g. 'dddd'. See `formatDateCustomFormat` for the token list.
+ */
+const TOKENS: Record<string, readonly TokenRule[]> = {
+  G: [ERA_SHORT, ERA_SHORT, ERA_SHORT, fixedRule('era', { era: 'long' }), fixedRule('era', { era: 'narrow' })],
+  y: [YEAR, fixedRule('year', { year: '2-digit' }), YEAR, YEAR, YEAR],
+  Y: [ISO_YEAR, fixedRule('year', { year: '2-digit', calendar: 'iso8601' }), ISO_YEAR, ISO_YEAR, ISO_YEAR],
+  M: MONTH,
+  L: MONTH,
+  d: [{ part: 'day', options: (numeric) => ({ day: numeric }) }, fixedRule('day', { day: '2-digit' })],
+  E: WEEKDAY,
+  c: WEEKDAY,
+  a: PERIOD,
+  t: PERIOD,
+  b: EXTENDED_PERIOD,
+  B: EXTENDED_PERIOD,
+  h: hourRules({ hour12: true }),
+  H: hourRules({ hour12: false }),
+  K: hourRules({ hourCycle: 'h11' }),
+  m: paddedRules('minute'),
+  s: paddedRules('second'),
+  S: [
+    fixedRule('fractionalSecond', { fractionalSecondDigits: 1 }),
+    fixedRule('fractionalSecond', { fractionalSecondDigits: 2 }),
+    fixedRule('fractionalSecond', { fractionalSecondDigits: 3 }),
+  ],
+  z: [...ZONE, ZONE_SHORT],
+  Z: ZONE,
+  O: ZONE,
+};
+
+/** Text of a literal piece, e.g. "''" -> "'", "'o''clock'" -> "o'clock", ' - ' -> ' - '. */
+function literalOf(groups: Record<string, string | undefined>): string {
+  if (groups.quote) {
+    return QUOTE;
+  }
+
+  return groups.quoted?.replaceAll(ESCAPED_QUOTE, QUOTE) ?? groups.text ?? '';
 }
 
 export class DateFormatter extends BaseFormatter<Intl.DateTimeFormat, Intl.DateTimeFormatOptions> {
@@ -244,7 +417,10 @@ export class DateFormatter extends BaseFormatter<Intl.DateTimeFormat, Intl.DateT
 
   /**
    * Use custom formatting to format a date to match the provided strings.
-   * Currently supported values are G, y, Y, m, M, L, d, E, c, a, b, B, h, H, K, s, S, z, Z, O:
+   * Currently supported values are G, y, Y, m, M, L, d, E, c, a, t, b, B, h, H, K, s, S, z, Z, O.
+   * A run of one letter is one token. A run not listed prints as written, e.g. `dddd`.
+   * Quoted text prints without its quotes, e.g. `'at'` -> `at`, `''` -> `'`.
+   * An invalid date returns `'Invalid Date'`, like `formatDateTime`.
    *
    * Date:
    * c, cc, ccc, cccc, ccccc - shows weekday in different lengths. Alias - `E`
@@ -263,7 +439,7 @@ export class DateFormatter extends BaseFormatter<Intl.DateTimeFormat, Intl.DateT
    * S, SS, SSS - shows fractional seconds in different fraction.
    * a, aa, aaa, aaaa, aaaaa - shows period of time in short format like a/p/am/AM/pm/PM. Alias - 't'
    * b, bb, bbb, bbbb, bbbbb - shows extended period of time like midnight, at night, noon and etc. Alias - `B`
-   * z, zz, zzz, zzzz, zzzzz - shows timezone in short (z, zz, zzz, zzzzz) or long (zzzz) format. Aliases - `Z` and `O`
+   * z, zz, zzz, zzzz, zzzzz - shows timezone in short (z, zz, zzz, zzzzz) or long (zzzz) format. Aliases - `Z` and `O`, up to four letters
    * @param value Date to be formatted
    * @param format String containing custom strings describing how the date should be formatted
    * @param options Options for the custom formatting like locale, timezone or force 2-digits always where applicable.
@@ -271,6 +447,11 @@ export class DateFormatter extends BaseFormatter<Intl.DateTimeFormat, Intl.DateT
    * @returns
    */
   public formatDateCustomFormat(value: Date, format: string, options?: ICustomFormatOptions): string {
+    // Warns and returns 'Invalid Date'.
+    if (Number.isNaN(value.getTime())) {
+      return this.formatDateTime(value, options?.locale);
+    }
+
     // Custom default wins over `defaultOptions.timeZone`.
     const formatOptions = {
       ...mergeOptions(this.defaultCustomFormatOptions, options),
@@ -278,307 +459,36 @@ export class DateFormatter extends BaseFormatter<Intl.DateTimeFormat, Intl.DateT
     };
 
     let dateText = '';
-    let remainingFormat = format;
 
-    // Format one token at a time, e.g. 'dd/MM' -> 'dd', '/', 'MM'.
-    while (remainingFormat) {
-      const match = customFormatRegex.exec(remainingFormat);
-      const token = match ? match[1] : remainingFormat;
-      dateText += this.formatPartialDateValue(value, token, formatOptions);
-      remainingFormat = match ? match[2] : '';
+    // Format one piece at a time, e.g. "dd 'de' MM" -> 'dd', ' ', 'de', ' ', 'MM'.
+    for (const { groups = {} } of format.matchAll(CUSTOM_FORMAT_PIECES)) {
+      dateText += groups.run ? this.formatToken(value, groups.run, formatOptions) : literalOf(groups);
     }
 
     return dateText;
   }
 
-  private formatPartialDateValue(date: Date, format: string, formatOptions: ICustomFormatOptions): string | undefined {
-    const numericOption = formatOptions.forceLeadingZero ? '2-digit' : 'numeric';
+  /** Formats one token, e.g. 'MMM' -> 'Mar'. A run without a rule prints as written, e.g. 'dddd'. */
+  private formatToken(date: Date, token: string, formatOptions: ICustomFormatOptions): string {
+    const rule = TOKENS[token[0]]?.[token.length - 1];
+    if (!rule) {
+      return token;
+    }
+
+    const numeric: NumericStyle = formatOptions.forceLeadingZero ? '2-digit' : 'numeric';
     // Same zone for every token, so 'HH' and 'z' agree.
-    const options: Intl.DateTimeFormatOptions = { timeZone: formatOptions.timezone };
-    let periodStyle: 'narrow' | 'short' | 'medium' | 'long' | undefined;
+    const options = { ...rule.options(numeric), timeZone: formatOptions.timezone };
 
-    switch (format) {
-      case 'G':
-      case 'GG':
-      case 'GGG':
-        options.era = 'short';
-        break;
-      case 'GGGG':
-        options.era = 'long';
-        break;
-      case 'GGGGG':
-        options.era = 'narrow';
-        break;
-      case 'yy':
-        options.year = '2-digit';
-        break;
-      case 'y':
-      case 'yyy':
-      case 'yyyy':
-        options.year = 'numeric';
-        break;
-
-      case 'YY':
-        options.year = '2-digit';
-        options.calendar = 'iso8601';
-        break;
-      case 'Y':
-      case 'YYY':
-      case 'YYYY':
-        options.year = 'numeric';
-        options.calendar = 'iso8601';
-        break;
-
-      case 'M':
-      case 'L':
-        options.month = numericOption;
-        break;
-      case 'MM':
-      case 'LL':
-        options.month = '2-digit';
-        break;
-
-      // Month of the year (January, ...), string, format
-      case 'MMM':
-      case 'LLL':
-        options.month = 'short';
-        break;
-      case 'MMMM':
-      case 'LLLL':
-        options.month = 'long';
-        break;
-      case 'MMMMM':
-      case 'LLLLL':
-        options.month = 'narrow';
-        break;
-
-      //Deprecated.
-      // Week of the year (1, ... 52)
-      case 'w':
-      case 'ww':
-      // Week of the month (1, ...)
-      // falls through
-      case 'W':
-        console.warn(
-          'Week of the year and week of the month has been deprecated for Ignite UI. Please use custom formatting.'
-        );
-        return format;
-
-      // Day of the month (1-31)
-      case 'd':
-        options.day = numericOption;
-        break;
-      case 'dd':
-        options.day = '2-digit';
-        break;
-
-      // Day of the Week
-      case 'c':
-      case 'cc':
-      case 'ccc':
-      case 'E':
-      case 'EE':
-      case 'EEE':
-        options.weekday = 'short';
-        break;
-      case 'cccc':
-      case 'EEEE':
-        options.weekday = 'long';
-        break;
-      case 'ccccc':
-      case 'EEEEE':
-        options.weekday = 'narrow';
-        break;
-      // Generic period of the day (am-pm)
-      // am/pm/AM/PM (locale based)
-      case 'a':
-      case 't':
-      case 'aa':
-      case 'tt':
-        // set to 'long' because a,t and b use same handling below
-        periodStyle = 'long';
-        break;
-      // am/pm (lower case)
-      case 'aaa':
-      case 'ttt':
-        periodStyle = 'short';
-        break;
-      // AM/PM (upper case)
-      case 'aaaa':
-      case 'tttt':
-        periodStyle = 'medium';
-        break;
-      // a/p (first letters)
-      case 'aaaaa':
-      case 'ttttt':
-        periodStyle = 'narrow';
-        break;
-      // Extended period of the day (midnight, at night, ...), standalone
-      case 'b':
-      case 'bb':
-      case 'bbb':
-      case 'B':
-      case 'BB':
-      case 'BBB':
-        options.dayPeriod = 'short';
-        break;
-      case 'bbbb':
-      case 'BBBB':
-        options.dayPeriod = 'long';
-        break;
-      case 'bbbbb':
-      case 'BBBBB':
-        options.dayPeriod = 'narrow';
-        break;
-
-      // Hour in AM/PM, (1-12)
-      case 'h':
-        options.hour12 = true;
-        options.hour = numericOption;
-        break;
-      case 'hh':
-        options.hour12 = true;
-        options.hour = '2-digit';
-        break;
-
-      // Hour of the day (0-23)
-      case 'H':
-        options.hour12 = false;
-        options.hour = numericOption;
-        break;
-      // Hour in day, padded (00-23)
-      case 'HH':
-        options.hour12 = false;
-        options.hour = '2-digit';
-        break;
-
-      case 'K':
-        options.hourCycle = 'h11';
-        options.hour = numericOption;
-        break;
-      case 'KK':
-        options.hourCycle = 'h11';
-        options.hour = '2-digit';
-        break;
-
-      // Minute of the hour (0-59)
-      case 'm':
-        options.minute = numericOption;
-        break;
-      case 'mm':
-        // Also for some reason this is not working in Intl for all locales ??
-        options.minute = '2-digit';
-        break;
-
-      // Second of the minute (0-59)
-      case 's':
-        options.second = numericOption;
-        break;
-      case 'ss':
-        // Also for some reason this is not working in Intl for all locales ??
-        options.second = '2-digit';
-        break;
-      case 'S':
-        options.fractionalSecondDigits = 1;
-        break;
-      case 'SS':
-        options.fractionalSecondDigits = 2;
-        break;
-      case 'SSS':
-        options.fractionalSecondDigits = 3;
-        break;
-      // Timezone short format (GMT+4)
-      case 'O':
-      case 'OO':
-      case 'OOO':
-      case 'z':
-      case 'zz':
-      case 'zzz':
-      case 'Z':
-      case 'ZZ':
-      case 'ZZZ':
-        options.timeZoneName = 'short';
-        break;
-      // Timezone long format (GMT+0430)
-      case 'OOOO':
-      case 'zzzz':
-      case 'ZZZZ':
-        options.timeZoneName = 'long';
-        break;
-      default:
-        return format;
+    let value = this.findDatePart(this.formatDateTimeToParts(date, formatOptions.locale, options), rule.part);
+    if (!value && rule.fallbackLocale) {
+      value = this.findDatePart(this.formatDateTimeToParts(date, rule.fallbackLocale, options), rule.part);
     }
 
-    if (periodStyle) {
-      options.timeStyle = 'short';
+    if (!value) {
+      return '';
     }
 
-    const dateParts = this.formatDateTimeToParts(date, formatOptions.locale, options);
-
-    if (options.era) {
-      return this.findDatePart(dateParts, 'era');
-    }
-
-    if (periodStyle || options.dayPeriod) {
-      let value = this.findDatePart(dateParts, 'dayPeriod');
-      if (!value && periodStyle) {
-        // Current locale doesn't have generic day period. Just use the `en` one.
-        value = this.findDatePart(this.formatDateTimeToParts(date, 'en', options), 'dayPeriod');
-      }
-
-      switch (periodStyle ?? options.dayPeriod) {
-        case 'narrow':
-          return value
-            ?.split(' ')
-            .map((part) => part.substring(0, 1).toLocaleLowerCase())
-            .join('');
-        case 'short':
-          return value
-            ?.split(' ')
-            .map((part) => part.substring(0, 2).toLocaleLowerCase() + (part.length > 2 ? '.' : ''))
-            .join(' ');
-        case 'medium':
-          return value
-            ?.split(' ')
-            .map((part) => part.substring(0, 2).toUpperCase() + (part.length > 2 ? '.' : ''))
-            .join(' ');
-        default:
-          return value;
-      }
-    }
-
-    if (options.hour) {
-      const value = this.findDatePart(dateParts, 'hour');
-      if (options.hour === 'numeric' && value?.startsWith('0') && value.length === 2) {
-        // Use numeric option value to format to shorter hour. Ex: instead of 08 return 8.
-        return value[1];
-      }
-
-      return value;
-    }
-
-    if (options.minute === '2-digit') {
-      // For some reason not working as expected in Intl
-      const minutes = this.findDatePart(dateParts, 'minute');
-      return minutes?.padStart(2, '0');
-    }
-
-    if (options.second === '2-digit') {
-      // For some reason not working as expected in Intl
-      const seconds = this.findDatePart(dateParts, 'second');
-      return seconds?.padStart(2, '0');
-    }
-
-    // Every token has a timeZone; only zone tokens have a timeZoneName.
-    if (options.timeZoneName) {
-      return this.findDatePart(dateParts, 'timeZoneName');
-    }
-
-    if (options.fractionalSecondDigits) {
-      return this.findDatePart(dateParts, 'fractionalSecond');
-    }
-
-    return dateParts[0].value;
+    return rule.adjust ? rule.adjust(value, numeric) : value;
   }
 
   private findDatePart(parts: Intl.DateTimeFormatPart[], partName: string): string | undefined {

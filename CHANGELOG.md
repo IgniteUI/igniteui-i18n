@@ -22,12 +22,17 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - **Behavior change:** An invalid time zone changes to the default time zone, or to the local time zone. A warning shows one time for each invalid time zone. Before, `formatDateTime()` and `formatRange()` returned `Date.toString()`, `formatDateTimeToParts()` and `formatRangeToParts()` returned `[]`, and `getLocaleDateTimeFormat()` and `getIntlFormatter()` threw a `RangeError`.
 - **Behavior change:** An empty time zone (`''`) is the same as no time zone. Before, it was an invalid time zone. `formatDateCustomFormat()` threw a `TypeError` for the time zone parts, and `formatDateTime()` returned `Date.toString()`.
 - The date formatter `defaultOptions.timeZone` sets the time zone for all date formats. `defaultCustomFormatOptions.timezone` replaces it for custom formats only.
+- **Behavior change:** In `formatDateCustomFormat()`, a run of one letter is one token. A run longer than its token shows as written, e.g. `dddd`. Before, the run split into shorter tokens, e.g. `dddd` showed `0303`.
+- `formatDateCustomFormat()` shows the week tokens `w`, `ww` and `W` as written without a warning. Before, each use warned that they are deprecated.
 
 ### Fixed
 
 - `formatDateCustomFormat()` with `{ timezone: undefined }` showed the month number for the time zone parts. ([#48](https://github.com/IgniteUI/igniteui-i18n/issues/48))
 - `undefined` values in the `formatDateCustomFormat()` options replaced the values in `defaultCustomFormatOptions`.
 - Japanese and Norwegian `grid_advanced_filter_switch_group` left out `{0}`, the name of the group to switch to.
+- `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
+- `formatDateCustomFormat()` showed quoted text with its quotes. Now `'at'` shows `at`, and `''` shows `'`.
+- `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
 
 ## [2.0.0] - 2026-06-14
 
