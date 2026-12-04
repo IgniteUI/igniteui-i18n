@@ -14,4 +14,5 @@ export const ComboResourceStringsJA: IComboResourceStrings = {
   combo_loading: '読み込み中',
   combo_apply: '適用',
   combo_cancel: 'キャンセル',
+  combo_fallback_group: 'その他',
 } satisfies Required<IComboResourceStrings>;

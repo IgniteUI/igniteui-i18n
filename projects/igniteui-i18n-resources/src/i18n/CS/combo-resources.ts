@@ -14,4 +14,5 @@ export const ComboResourceStringsCS: IComboResourceStrings = {
   combo_loading: 'Načítání',
   combo_apply: 'Použít',
   combo_cancel: 'Storno',
+  combo_fallback_group: 'Ostatní',
 } satisfies Required<IComboResourceStrings>;

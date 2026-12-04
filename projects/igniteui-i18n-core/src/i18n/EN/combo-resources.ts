@@ -14,4 +14,5 @@ export const ComboResourceStringsEN: IComboResourceStrings = {
   combo_loading: 'Loading',
   combo_apply: 'Apply',
   combo_cancel: 'Cancel',
+  combo_fallback_group: 'Other',
 } satisfies Required<IComboResourceStrings>;

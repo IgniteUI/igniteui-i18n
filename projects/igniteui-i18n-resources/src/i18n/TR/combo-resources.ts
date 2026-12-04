@@ -14,4 +14,5 @@ export const ComboResourceStringsTR: IComboResourceStrings = {
   combo_loading: 'Yükleniyor',
   combo_apply: 'Uygula',
   combo_cancel: 'İptal',
+  combo_fallback_group: 'Diğer',
 } satisfies Required<IComboResourceStrings>;
