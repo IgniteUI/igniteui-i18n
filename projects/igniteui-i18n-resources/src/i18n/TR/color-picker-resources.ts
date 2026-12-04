@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsTR: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} kaldı',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Açıklık ve kroma',
-  color_picker_canvas_oklch_value: 'Açıklık %{0}, kroma {1}',
 } satisfies Required<IColorPickerResourceStrings>;

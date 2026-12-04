@@ -52,6 +52,4 @@ export interface IColorPickerResourceStrings {
   color_picker_contrast_fail?: string;
   color_picker_contrast_aa?: string;
   color_picker_contrast_aaa?: string;
-  color_picker_canvas_oklch_label?: string;
-  color_picker_canvas_oklch_value?: string;
 }

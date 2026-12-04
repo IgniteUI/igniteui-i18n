@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsNL: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} voldoet niet',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Lichtheid en chroma',
-  color_picker_canvas_oklch_value: 'Lichtheid {0}%, chroma {1}',
 } satisfies Required<IColorPickerResourceStrings>;

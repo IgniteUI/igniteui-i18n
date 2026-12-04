@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsJA: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} 不適合',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: '明度と彩度',
-  color_picker_canvas_oklch_value: '明度 {0}%、彩度 {1}',
 } satisfies Required<IColorPickerResourceStrings>;

@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsZHHANS: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} 未通过',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: '亮度和色度',
-  color_picker_canvas_oklch_value: '亮度 {0}%，色度 {1}',
 } satisfies Required<IColorPickerResourceStrings>;

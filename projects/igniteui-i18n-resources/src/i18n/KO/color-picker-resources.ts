@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsKO: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} 실패',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: '밝기 및 채도',
-  color_picker_canvas_oklch_value: '밝기 {0}%, 채도 {1}',
 } satisfies Required<IColorPickerResourceStrings>;

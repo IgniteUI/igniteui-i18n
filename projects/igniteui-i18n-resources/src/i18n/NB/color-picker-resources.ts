@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsNB: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} ikke bestått',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Lyshet og kroma',
-  color_picker_canvas_oklch_value: 'Lyshet {0} %, kroma {1}',
 } satisfies Required<IColorPickerResourceStrings>;
