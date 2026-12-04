@@ -14,4 +14,5 @@ export const ComboResourceStringsHU: IComboResourceStrings = {
   combo_loading: 'Betöltés',
   combo_apply: 'Alkalmaz',
   combo_cancel: 'Mégse',
+  combo_fallback_group: 'Egyéb',
 } satisfies Required<IComboResourceStrings>;

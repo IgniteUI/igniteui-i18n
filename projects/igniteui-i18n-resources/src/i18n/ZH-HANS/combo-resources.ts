@@ -14,4 +14,5 @@ export const ComboResourceStringsZHHANS: IComboResourceStrings = {
   combo_loading: '正在加载',
   combo_apply: '应用',
   combo_cancel: '取消',
+  combo_fallback_group: '其他',
 } satisfies Required<IComboResourceStrings>;

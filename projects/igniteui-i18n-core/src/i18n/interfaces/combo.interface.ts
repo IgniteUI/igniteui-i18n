@@ -9,4 +9,5 @@ export interface IComboResourceStrings {
   combo_loading?: string;
   combo_apply?: string;
   combo_cancel?: string;
+  combo_fallback_group?: string;
 }
