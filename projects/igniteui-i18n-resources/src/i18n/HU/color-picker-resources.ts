@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsHU: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} nem felel meg',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Világosság és króma',
-  color_picker_canvas_oklch_value: 'Világosság {0}%, króma {1}',
 } satisfies Required<IColorPickerResourceStrings>;

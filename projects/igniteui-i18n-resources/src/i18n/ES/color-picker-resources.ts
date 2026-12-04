@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsES: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} no cumple',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Luminosidad y croma',
-  color_picker_canvas_oklch_value: 'Luminosidad {0} %, croma {1}',
 } satisfies Required<IColorPickerResourceStrings>;

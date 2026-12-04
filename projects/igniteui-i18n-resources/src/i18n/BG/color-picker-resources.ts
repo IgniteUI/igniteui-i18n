@@ -57,6 +57,4 @@ export const ColorPickerResourceStringsBG: IColorPickerResourceStrings = {
   color_picker_contrast_fail: '{0} не съответства',
   color_picker_contrast_aa: 'AA',
   color_picker_contrast_aaa: 'AAA',
-  color_picker_canvas_oklch_label: 'Светлота и хрома',
-  color_picker_canvas_oklch_value: 'Светлота {0}%, хрома {1}',
 } satisfies Required<IColorPickerResourceStrings>;
