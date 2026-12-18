@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsSV: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Starta röstinmatning',
   speech_to_text_stop: 'Stoppa röstinmatning',
   speech_to_text_unsupported: 'Röstinmatning stöds inte i den här webbläsaren',
+  speech_to_text_retry: 'Försök med röstinmatning igen',
   speech_to_text_listening: 'Lyssnar',
   speech_to_text_stopped: 'Röstinmatningen stoppades',
   speech_to_text_error: 'Röstinmatningen misslyckades',

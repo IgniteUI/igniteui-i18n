@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsKO: IColorPickerResourceStrings = {
   color_picker_name_black: '검은색',
   color_picker_name_white: '흰색',
   color_picker_name_gray: '회색',
-  color_picker_contrast_ratio: '대비 {0}:1',
+  color_picker_contrast_ratio: '대비: {0}:1',
   color_picker_contrast_pass: '{0} 통과',
   color_picker_contrast_fail: '{0} 실패',
   color_picker_contrast_aa: 'AA',

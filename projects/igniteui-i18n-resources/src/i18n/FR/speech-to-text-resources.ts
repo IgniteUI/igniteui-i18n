@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsFR: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Démarrer la saisie vocale',
   speech_to_text_stop: 'Arrêter la saisie vocale',
   speech_to_text_unsupported: 'La saisie vocale n’est pas prise en charge par ce navigateur',
+  speech_to_text_retry: 'Réessayer la saisie vocale',
   speech_to_text_listening: 'Écoute en cours',
   speech_to_text_stopped: 'Saisie vocale arrêtée',
   speech_to_text_error: 'Échec de la saisie vocale',

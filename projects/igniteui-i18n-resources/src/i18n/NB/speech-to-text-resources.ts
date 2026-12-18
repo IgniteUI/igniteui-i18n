@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsNB: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Start taleinndata',
   speech_to_text_stop: 'Stopp taleinndata',
   speech_to_text_unsupported: 'Taleinndata støttes ikke i denne nettleseren',
+  speech_to_text_retry: 'Prøv taleinndata på nytt',
   speech_to_text_listening: 'Lytter',
   speech_to_text_stopped: 'Taleinndata stoppet',
   speech_to_text_error: 'Taleinndata mislyktes',

@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsDE: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Spracheingabe starten',
   speech_to_text_stop: 'Spracheingabe beenden',
   speech_to_text_unsupported: 'Spracheingabe wird in diesem Browser nicht unterstützt',
+  speech_to_text_retry: 'Spracheingabe erneut versuchen',
   speech_to_text_listening: 'Hört zu',
   speech_to_text_stopped: 'Spracheingabe beendet',
   speech_to_text_error: 'Spracheingabe fehlgeschlagen',

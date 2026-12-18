@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsHU: IColorPickerResourceStrings = {
   color_picker_name_black: 'fekete',
   color_picker_name_white: 'fehér',
   color_picker_name_gray: 'szürke',
-  color_picker_contrast_ratio: 'Kontraszt {0}:1',
+  color_picker_contrast_ratio: 'Kontraszt: {0}:1',
   color_picker_contrast_pass: '{0} megfelel',
   color_picker_contrast_fail: '{0} nem felel meg',
   color_picker_contrast_aa: 'AA',

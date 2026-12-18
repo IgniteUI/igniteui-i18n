@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsTR: IColorPickerResourceStrings = {
   color_picker_name_black: 'siyah',
   color_picker_name_white: 'beyaz',
   color_picker_name_gray: 'gri',
-  color_picker_contrast_ratio: 'Kontrast {0}:1',
+  color_picker_contrast_ratio: 'Kontrast: {0}:1',
   color_picker_contrast_pass: '{0} geçti',
   color_picker_contrast_fail: '{0} kaldı',
   color_picker_contrast_aa: 'AA',

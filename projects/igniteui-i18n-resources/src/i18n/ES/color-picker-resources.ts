@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsES: IColorPickerResourceStrings = {
   color_picker_name_black: 'negro',
   color_picker_name_white: 'blanco',
   color_picker_name_gray: 'gris',
-  color_picker_contrast_ratio: 'Contraste {0}:1',
+  color_picker_contrast_ratio: 'Contraste: {0}:1',
   color_picker_contrast_pass: '{0} cumple',
   color_picker_contrast_fail: '{0} no cumple',
   color_picker_contrast_aa: 'AA',

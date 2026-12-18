@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsHU: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Hangbevitel indítása',
   speech_to_text_stop: 'Hangbevitel leállítása',
   speech_to_text_unsupported: 'Ez a böngésző nem támogatja a hangbevitelt',
+  speech_to_text_retry: 'Hangbevitel újrapróbálása',
   speech_to_text_listening: 'Figyelés',
   speech_to_text_stopped: 'Hangbevitel leállítva',
   speech_to_text_error: 'A hangbevitel sikertelen',

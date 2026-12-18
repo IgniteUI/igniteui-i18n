@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsZHHANT: IColorPickerResourceStrings = {
   color_picker_name_black: '黑色',
   color_picker_name_white: '白色',
   color_picker_name_gray: '灰色',
-  color_picker_contrast_ratio: '對比度 {0}:1',
+  color_picker_contrast_ratio: '對比度: {0}:1',
   color_picker_contrast_pass: '{0} 通過',
   color_picker_contrast_fail: '{0} 未通過',
   color_picker_contrast_aa: 'AA',

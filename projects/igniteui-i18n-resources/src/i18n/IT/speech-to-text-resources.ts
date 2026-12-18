@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsIT: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Avvia input vocale',
   speech_to_text_stop: 'Interrompi input vocale',
   speech_to_text_unsupported: 'L’input vocale non è supportato in questo browser',
+  speech_to_text_retry: 'Riprova input vocale',
   speech_to_text_listening: 'In ascolto',
   speech_to_text_stopped: 'Input vocale interrotto',
   speech_to_text_error: 'Input vocale non riuscito',
