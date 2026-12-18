@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsCS: IColorPickerResourceStrings = {
   color_picker_name_black: 'černá',
   color_picker_name_white: 'bílá',
   color_picker_name_gray: 'šedá',
-  color_picker_contrast_ratio: 'Kontrast {0}:1',
+  color_picker_contrast_ratio: 'Kontrast: {0}:1',
   color_picker_contrast_pass: '{0} vyhovuje',
   color_picker_contrast_fail: '{0} nevyhovuje',
   color_picker_contrast_aa: 'AA',

@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsBG: IColorPickerResourceStrings = {
   color_picker_name_black: 'черен',
   color_picker_name_white: 'бял',
   color_picker_name_gray: 'сив',
-  color_picker_contrast_ratio: 'Контраст {0}:1',
+  color_picker_contrast_ratio: 'Контраст: {0}:1',
   color_picker_contrast_pass: '{0} съответства',
   color_picker_contrast_fail: '{0} не съответства',
   color_picker_contrast_aa: 'AA',

@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsJA: IColorPickerResourceStrings = {
   color_picker_name_black: '黒',
   color_picker_name_white: '白',
   color_picker_name_gray: '灰色',
-  color_picker_contrast_ratio: 'コントラスト {0}:1',
+  color_picker_contrast_ratio: 'コントラスト: {0}:1',
   color_picker_contrast_pass: '{0} 適合',
   color_picker_contrast_fail: '{0} 不適合',
   color_picker_contrast_aa: 'AA',

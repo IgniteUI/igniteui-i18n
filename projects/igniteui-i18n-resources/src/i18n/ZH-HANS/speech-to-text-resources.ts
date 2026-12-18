@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsZHHANS: ISpeechToTextResourceStrings = {
   speech_to_text_start: '开始语音输入',
   speech_to_text_stop: '停止语音输入',
   speech_to_text_unsupported: '此浏览器不支持语音输入',
+  speech_to_text_retry: '重试语音输入',
   speech_to_text_listening: '正在聆听',
   speech_to_text_stopped: '语音输入已停止',
   speech_to_text_error: '语音输入失败',

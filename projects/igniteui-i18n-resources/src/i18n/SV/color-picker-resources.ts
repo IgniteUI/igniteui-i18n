@@ -52,7 +52,7 @@ export const ColorPickerResourceStringsSV: IColorPickerResourceStrings = {
   color_picker_name_black: 'svart',
   color_picker_name_white: 'vit',
   color_picker_name_gray: 'grå',
-  color_picker_contrast_ratio: 'Kontrast {0}:1',
+  color_picker_contrast_ratio: 'Kontrast: {0}:1',
   color_picker_contrast_pass: '{0} godkänd',
   color_picker_contrast_fail: '{0} underkänd',
   color_picker_contrast_aa: 'AA',

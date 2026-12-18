@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsBG: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Стартиране на гласово въвеждане',
   speech_to_text_stop: 'Спиране на гласово въвеждане',
   speech_to_text_unsupported: 'Гласовото въвеждане не се поддържа в този браузър',
+  speech_to_text_retry: 'Повторен опит за гласово въвеждане',
   speech_to_text_listening: 'Слушане',
   speech_to_text_stopped: 'Гласовото въвеждане е спряно',
   speech_to_text_error: 'Гласовото въвеждане е неуспешно',

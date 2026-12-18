@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsZHHANT: ISpeechToTextResourceStrings = {
   speech_to_text_start: '開始語音輸入',
   speech_to_text_stop: '停止語音輸入',
   speech_to_text_unsupported: '此瀏覽器不支援語音輸入',
+  speech_to_text_retry: '重試語音輸入',
   speech_to_text_listening: '正在聆聽',
   speech_to_text_stopped: '語音輸入已停止',
   speech_to_text_error: '語音輸入失敗',

@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsKO: ISpeechToTextResourceStrings = {
   speech_to_text_start: '음성 입력 시작',
   speech_to_text_stop: '음성 입력 중지',
   speech_to_text_unsupported: '이 브라우저에서는 음성 입력이 지원되지 않습니다',
+  speech_to_text_retry: '음성 입력 다시 시도',
   speech_to_text_listening: '듣는 중',
   speech_to_text_stopped: '음성 입력이 중지되었습니다',
   speech_to_text_error: '음성 입력에 실패했습니다',

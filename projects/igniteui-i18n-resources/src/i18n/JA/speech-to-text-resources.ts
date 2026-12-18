@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsJA: ISpeechToTextResourceStrings = {
   speech_to_text_start: '音声入力を開始',
   speech_to_text_stop: '音声入力を停止',
   speech_to_text_unsupported: 'このブラウザーでは音声入力がサポートされていません',
+  speech_to_text_retry: '音声入力を再試行',
   speech_to_text_listening: '聞き取り中',
   speech_to_text_stopped: '音声入力を停止しました',
   speech_to_text_error: '音声入力に失敗しました',

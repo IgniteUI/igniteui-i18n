@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsPL: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Rozpocznij wprowadzanie głosowe',
   speech_to_text_stop: 'Zatrzymaj wprowadzanie głosowe',
   speech_to_text_unsupported: 'Wprowadzanie głosowe nie jest obsługiwane w tej przeglądarce',
+  speech_to_text_retry: 'Ponów wprowadzanie głosowe',
   speech_to_text_listening: 'Słuchanie',
   speech_to_text_stopped: 'Wprowadzanie głosowe zatrzymane',
   speech_to_text_error: 'Wprowadzanie głosowe nie powiodło się',

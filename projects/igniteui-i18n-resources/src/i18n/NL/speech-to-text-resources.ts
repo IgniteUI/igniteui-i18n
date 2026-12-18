@@ -7,6 +7,7 @@ export const SpeechToTextResourceStringsNL: ISpeechToTextResourceStrings = {
   speech_to_text_start: 'Spraakinvoer starten',
   speech_to_text_stop: 'Spraakinvoer stoppen',
   speech_to_text_unsupported: 'Spraakinvoer wordt niet ondersteund in deze browser',
+  speech_to_text_retry: 'Spraakinvoer opnieuw proberen',
   speech_to_text_listening: 'Luisteren',
   speech_to_text_stopped: 'Spraakinvoer gestopt',
   speech_to_text_error: 'Spraakinvoer mislukt',
