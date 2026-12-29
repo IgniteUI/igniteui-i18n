@@ -36,6 +36,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - `formatDateCustomFormat()` with `{ timezone: undefined }` showed the month number for the time zone parts. ([#48](https://github.com/IgniteUI/igniteui-i18n/issues/48))
 - `undefined` values in the `formatDateCustomFormat()` options replaced the values in `defaultCustomFormatOptions`.
 - Japanese and Norwegian `grid_advanced_filter_switch_group` left out `{0}`, the name of the group to switch to.
+- Korean grid and query builder strings with wrong or unclear text, e.g. `grid_snackbar_addrow_label` said "Added column", not "Row added".
 - `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
 - `getLocaleDateTimeFormat()` gave the long month token (`MMMM`) for short month names with a dot, e.g. Portuguese `mar.`, and for medium dates in locales with one name for March, e.g. French `mars`.
