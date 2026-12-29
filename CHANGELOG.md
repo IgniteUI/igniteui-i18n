@@ -35,6 +35,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 
 - `formatDateCustomFormat()` with `{ timezone: undefined }` showed the month number for the time zone parts. ([#48](https://github.com/IgniteUI/igniteui-i18n/issues/48))
 - `undefined` values in the `formatDateCustomFormat()` options replaced the values in `defaultCustomFormatOptions`.
+- Japanese `grid_filter_row_time_placeholder` and `query_builder_time_placeholder` said "pickup time". Now they say "Select time".
 - Japanese and Norwegian `grid_advanced_filter_switch_group` left out `{0}`, the name of the group to switch to.
 - `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
