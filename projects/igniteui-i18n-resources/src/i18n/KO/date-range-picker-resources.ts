@@ -4,7 +4,7 @@ import type { IDateRangePickerResourceStrings } from 'igniteui-i18n-core';
  * Korean resource strings for Ignite UI Date Range Picker
  */
 export const DateRangePickerResourceStringsKO: IDateRangePickerResourceStrings = {
-  date_range_picker_date_separator: '에',
+  date_range_picker_date_separator: '~',
   date_range_picker_done_button: '완료',
   date_range_picker_cancel_button: '취소',
   date_range_picker_last7Days: '지난 7일',
