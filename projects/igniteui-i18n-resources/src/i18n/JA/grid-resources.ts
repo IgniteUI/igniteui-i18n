@@ -21,7 +21,7 @@ export const GridResourceStringsJA: IGridResourceStrings = extendResources(
     grid_filter_row_placeholder: 'フィルター値の追加',
     grid_filter_row_boolean_placeholder: 'すべて',
     grid_filter_row_date_placeholder: '日付の選択',
-    grid_filter_row_time_placeholder: 'ピックアップ時間',
+    grid_filter_row_time_placeholder: '時間の選択',
     grid_filter_operator_and: 'And',
     grid_filter_operator_or: 'Or',
     grid_complex_filter: '高度なフィルター',
