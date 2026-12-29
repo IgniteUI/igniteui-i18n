@@ -39,6 +39,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
 - `getLocaleDateTimeFormat()` gave the long month token (`MMMM`) for short month names with a dot, e.g. Portuguese `mar.`, and for medium dates in locales with one name for March, e.g. French `mars`.
+- Korean strings with the wrong meaning, e.g. `max_length_validation_error` said "at least", not "no more than", and `query_builder_filter_in` had the same text as `query_builder_filter_contains`.
 - `getLocaleDateTimeFormat()` dropped the Korean month suffix. `yyyy년 MM d일` is now `yyyy년 M월 d일`.
 - `getLocaleDateTimeFormat()` missed numbers in other digits than Latin, e.g. Bengali `৩`. Months became names (`MMMMM`) and hours stayed as text, also in the default formats, e.g. Bengali, Persian and Pashto.
 - `formatDateCustomFormat()` padded minutes and seconds with a Latin `0`, e.g. `0২` in Bengali. Now it pads with the digits of the locale, e.g. `০২`.
