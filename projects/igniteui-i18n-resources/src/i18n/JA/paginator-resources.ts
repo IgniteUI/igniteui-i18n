@@ -4,7 +4,7 @@ import type { IPaginatorResourceStrings } from 'igniteui-i18n-core';
  * Japanese resource strings for Ignite UI Paginator
  */
 export const PaginatorResourceStringsJA: IPaginatorResourceStrings = {
-  paginator_label: 'ページごとの項目',
+  paginator_label: 'ページあたりの項目数',
   paginator_pager_text: '/',
   paginator_first_page_button_text: '最初のページに移動',
   paginator_previous_page_button_text: '前のページ',
