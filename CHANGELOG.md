@@ -37,6 +37,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - `undefined` values in the `formatDateCustomFormat()` options replaced the values in `defaultCustomFormatOptions`.
 - Japanese and Norwegian `grid_advanced_filter_switch_group` left out `{0}`, the name of the group to switch to.
 - `formatDateCustomFormat()` showed the year two times for `yyyyy` and `YYYYY`, and the time zone two times for `zzzzz`.
+- Japanese strings with the wrong meaning in the grids, query builder, calendar and file input, e.g. `grid_groupByArea_message` said "group the columns", not "group by that column".
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
 - `getLocaleDateTimeFormat()` gave the long month token (`MMMM`) for short month names with a dot, e.g. Portuguese `mar.`, and for medium dates in locales with one name for March, e.g. French `mars`.
 - `getLocaleDateTimeFormat()` dropped the Korean month suffix. `yyyy년 MM d일` is now `yyyy년 M월 d일`.
