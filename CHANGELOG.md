@@ -40,6 +40,7 @@ This file uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form
 - `formatDateCustomFormat()` threw a `TypeError` or showed `undefined` for an invalid date. Now it returns `Invalid Date`, like `formatDateTime()`.
 - `getLocaleDateTimeFormat()` gave the long month token (`MMMM`) for short month names with a dot, e.g. Portuguese `mar.`, and for medium dates in locales with one name for March, e.g. French `mars`.
 - `getLocaleDateTimeFormat()` dropped the Korean month suffix. `yyyy년 MM d일` is now `yyyy년 M월 d일`.
+- Korean strings with unclear or inconsistent text, or wrong spacing, e.g. `grid_actions_jumpUp_label` said "Move up", but the action only scrolls.
 - `getLocaleDateTimeFormat()` missed numbers in other digits than Latin, e.g. Bengali `৩`. Months became names (`MMMMM`) and hours stayed as text, also in the default formats, e.g. Bengali, Persian and Pashto.
 - `formatDateCustomFormat()` padded minutes and seconds with a Latin `0`, e.g. `0২` in Bengali. Now it pads with the digits of the locale, e.g. `০২`.
 - `getLocaleDateTimeFormat()` dropped the era next to month names, e.g. Thai `พ.ศ.` or Buddhist `BE`. Numeric dates still leave it out, since they double as input masks. It also read the Thai short month `ม.ค.` as long because it is also the narrow name.
